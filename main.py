@@ -38,12 +38,12 @@ annual_volatility = monthly_std_dev * np.sqrt(12)
 
 print(f"Annual Arithmetic Return: {annual_arithmetic_return:.2%}")
 print(f"Annual CAGR: {annual_cagr:.2%}")
-print(f"Annual Volatility: {annual_volatility:.2%}")    
+print(f"Annual Volatility: {annual_volatility:.2%}")
 print(f"Monthly Mean Returns: {monthly_mean_returns:.4%}")
 print(f"Monthly Geometric Mean Returns: {monthly_geo_mean_returns:.4%}")
 print(f"Monthly Standard Deviation: {monthly_std_dev:.4%}")
 
-total_months = INVESTMENT_HORIZON_YEARS * 12
+total_months = INVESTMENT_HORIZON_YEARS * MONTHS_PER_YEAR
 
 all_simulations = []
 for _ in range(NUM_SIMULATIONS):
@@ -61,5 +61,23 @@ for _ in range(NUM_SIMULATIONS):
     all_simulations.append(portfolio_history)
 simulations_df = pd.DataFrame(all_simulations).T
 
-print(simulations_df.shape)
-print(simulations_df.iloc[-1].median())
+final_portfolio_values = simulations_df.iloc[-1]
+total_invested = INITIAL_INVESTMENT + MONTHLY_CONTRIBUTION * total_months
+mean_final_value = final_portfolio_values.mean()
+percentile_10 = np.percentile(final_portfolio_values, 10)
+median_final_value = np.median(final_portfolio_values)
+percentile_90 = np.percentile(final_portfolio_values, 90)
+max_final_value = final_portfolio_values.max()
+prob_reaching_target = (TARGET_GOAL <= final_portfolio_values).mean()
+prob_of_loss = (final_portfolio_values < total_invested).mean()
+
+print("\n--- Monte Carlo Simulation Results ---")
+print(f"Total Invested: ${total_invested:,.2f}")
+print(f"Mean Final Portfolio Value: ${mean_final_value:,.2f}")
+print(f"10th Percentile Final Portfolio Value: ${percentile_10:,.2f}")
+print(f"Median Final Portfolio Value: ${median_final_value:,.2f}")
+print(f"90th Percentile Final Portfolio Value: ${percentile_90:,.2f}")
+print(f"Maximum Final Portfolio Value: ${max_final_value:,.2f}")
+print(f"Probability of Reaching Target Goal (${TARGET_GOAL:,.2f}): "
+      f"{prob_reaching_target:.2%}")
+print(f"Probability of Loss: {prob_of_loss:.2%}")
