@@ -1,9 +1,19 @@
 import yfinance as yf
 import numpy as np
+import pandas as pd
 
 TICKER = "SPY"  # S&P 500 index
 START_DATE = "1996-01-01"
 END_DATE = "2026-01-01"
+INITIAL_INVESTMENT = 1_000
+MONTHLY_CONTRIBUTION = 1_000
+INVESTMENT_HORIZON_YEARS = 40
+MONTHS_PER_YEAR = 12
+NUM_SIMULATIONS = 10_000
+TARGET_GOAL = 5_000_000
+RANDOM_SEED = 33
+
+np.random.seed(RANDOM_SEED)
 
 market_df = yf.download(
     tickers=TICKER,
@@ -33,3 +43,23 @@ print(f"Monthly Mean Returns: {monthly_mean_returns:.4%}")
 print(f"Monthly Geometric Mean Returns: {monthly_geo_mean_returns:.4%}")
 print(f"Monthly Standard Deviation: {monthly_std_dev:.4%}")
 
+total_months = INVESTMENT_HORIZON_YEARS * 12
+
+all_simulations = []
+for _ in range(NUM_SIMULATIONS):
+    sim_monthly_returns = np.random.normal(
+        loc=monthly_mean_returns,
+        scale=monthly_std_dev,
+        size=total_months,
+    )
+    current_portfolio_value = INITIAL_INVESTMENT
+    portfolio_history = [current_portfolio_value]
+    for monthly_return in sim_monthly_returns:
+        current_portfolio_value *= 1 + monthly_return
+        current_portfolio_value += MONTHLY_CONTRIBUTION
+        portfolio_history.append(current_portfolio_value)
+    all_simulations.append(portfolio_history)
+simulations_df = pd.DataFrame(all_simulations).T
+
+print(simulations_df.shape)
+print(simulations_df.iloc[-1].median())
