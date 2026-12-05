@@ -1,17 +1,19 @@
 import yfinance as yf
 import numpy as np
 import pandas as pd
+import matplotlib.pyplot as plt
 
-TICKER = "SPY"  # S&P 500 index
+TICKER = "SPY"  # S&P 500 ETF (Total Return)
 START_DATE = "1996-01-01"
 END_DATE = "2026-01-01"
 INITIAL_INVESTMENT = 1_000
 MONTHLY_CONTRIBUTION = 1_000
 INVESTMENT_HORIZON_YEARS = 40
 MONTHS_PER_YEAR = 12
-NUM_SIMULATIONS = 10_000
+NUM_SIMULATIONS = 10_0000
 TARGET_GOAL = 5_000_000
 RANDOM_SEED = 33
+SAMPLE_PATHS_TO_PLOT = 100
 
 np.random.seed(RANDOM_SEED)
 
@@ -30,7 +32,8 @@ monthly_returns = monthly_close.pct_change().dropna()
 
 monthly_mean_returns = monthly_returns.mean()
 monthly_geo_mean_returns = (
-    1 + monthly_returns).prod() ** (1 / len(monthly_returns)) - 1
+    (1 + monthly_returns).prod() ** (1 / len(monthly_returns)) - 1
+)
 monthly_std_dev = monthly_returns.std(ddof=1)
 annual_arithmetic_return = monthly_mean_returns * 12
 annual_cagr = (1 + monthly_geo_mean_returns) ** 12 - 1
@@ -78,6 +81,94 @@ print(f"10th Percentile Final Portfolio Value: ${percentile_10:,.2f}")
 print(f"Median Final Portfolio Value: ${median_final_value:,.2f}")
 print(f"90th Percentile Final Portfolio Value: ${percentile_90:,.2f}")
 print(f"Maximum Final Portfolio Value: ${max_final_value:,.2f}")
-print(f"Probability of Reaching Target Goal (${TARGET_GOAL:,.2f}): "
-      f"{prob_reaching_target:.2%}")
+print(
+    f"Probability of Reaching Target Goal (${TARGET_GOAL:,.2f}): "
+    f"{prob_reaching_target:.2%}"
+)
 print(f"Probability of Loss: {prob_of_loss:.2%}")
+
+median_trajectory = simulations_df.median(axis=1)
+lower_bound = simulations_df.quantile(0.1, axis=1)
+upper_bound = simulations_df.quantile(0.9, axis=1)
+y_upper_limit = np.percentile(final_portfolio_values, 95) * 1.1
+
+plt.figure(figsize=(10, 6))
+plt.plot(
+    simulations_df.iloc[:, :SAMPLE_PATHS_TO_PLOT],
+    color="gray",
+    alpha=0.12,
+    linewidth=0.8,
+)
+plt.plot(
+    median_trajectory,
+    color="black",
+    label="Median Trajectory",
+    linewidth=2.5,
+)
+plt.plot(
+    lower_bound,
+    linestyle="--",
+    color="red",
+    label="10th Percentile Trajectory",
+)
+plt.plot(
+    upper_bound,
+    linestyle="--",
+    color="green",
+    label="90th Percentile Trajectory",
+)
+plt.axhline(
+    y=TARGET_GOAL,
+    color="blue",
+    linestyle=":",
+    label="Target Goal",
+)
+plt.ylim(0, y_upper_limit)
+plt.gca().yaxis.set_major_formatter("${x:,.0f}")
+plt.title("Monte Carlo Simulation of Portfolio Performance (SPY)")
+plt.xlabel("Months")
+plt.ylabel("Portfolio Value")
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig("monte_carlo_trajectories.png", dpi=300)
+
+x_upper_limit = np.percentile(final_portfolio_values, 95)
+hist_bins = np.linspace(0, x_upper_limit, 50)
+
+plt.figure(figsize=(10, 6))
+plt.hist(
+    final_portfolio_values,
+    bins=hist_bins,
+    alpha=0.75,
+    edgecolor="black",
+)
+plt.axvline(
+    x=total_invested,
+    color="green",
+    linestyle="--",
+    label="Total Invested Capital",
+)
+plt.axvline(
+    x=median_final_value,
+    color="black",
+    linestyle="-",
+    label="Median Final Value",
+)
+plt.axvline(
+    x=TARGET_GOAL,
+    color="red",
+    linestyle=":",
+    label="Target Goal",
+)
+plt.xlim(0, x_upper_limit)
+plt.gca().xaxis.set_major_formatter("${x:,.0f}")
+plt.title(
+    "Distribution of Final Portfolio Values (Up to 95th Percentile)"
+)
+plt.xlabel("Final Portfolio Value")
+plt.ylabel("Frequency")
+plt.legend()
+plt.tight_layout()
+plt.savefig("final_portfolio_distribution.png", dpi=300)
+plt.show()
