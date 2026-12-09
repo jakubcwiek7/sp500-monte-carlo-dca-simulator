@@ -39,18 +39,20 @@ Unlike synthetic simulators that rely on arbitrary return assumptions, this proj
 
 ## Project Structure
 
-
+```text
 sp500-monte-carlo-dca-simulator/
 ├── main.py                           # Modular data pipeline, Monte Carlo engine, and plotting
 ├── requirements.txt                  # Python package dependencies
 ├── monte_carlo_trajectories.png      # 300 DPI simulation paths chart
 ├── final_portfolio_distribution.png  # 300 DPI terminal wealth histogram
 └── README.md                         # Project documentation
+```
 
 ## Installation & Usage
-git clone [https://github.com/jakubcwiek7/sp500-monte-carlo-dca-simulator.git](https://github.com/jakubcwiek7/sp500-monte-carlo-dca-simulator.git)
+
+```bash
+git clone https://github.com/jakubcwiek7/sp500-monte-carlo-dca-simulator.git
 cd sp500-monte-carlo-dca-simulator
 pip install -r requirements.txt
 python main.py
-
-```text
+```
